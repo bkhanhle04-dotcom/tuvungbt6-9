@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zenlish TOEIC - 45 Từ Vựng Tốc Hành</title>
+<style>
+:root {
+    --zenlish-blue: #0037f4;
+    --zenlish-orange: #ff7900;
+    --zenlish-light: #eff6ff;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --dark: #0f172a;
+    --gray: #64748b;
+    --purple: #7c3aed;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+body { background: #f1f5f9; color: var(--dark); padding: 15px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; user-select: none; -webkit-user-select: none; }
+#app { background: white; max-width: 850px; width: 100%; padding: 25px; border-radius: 20px; box-shadow: 0 15px 30px rgba(0, 55, 244, 0.08); margin-top: 10px; border-top: 6px solid var(--zenlish-blue); position: relative; }
+.brand-header { text-align: center; margin-bottom: 20px; }
+.brand-title { color: var(--zenlish-blue); font-size: 2.2rem; font-weight: 800; letter-spacing: 1px; }
+.brand-subtitle { color: var(--zenlish-orange); font-size: 0.9rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+.status-bar { display: flex; justify-content: space-between; align-items: center; background: var(--zenlish-light); padding: 12px 18px; border-radius: 10px; font-weight: bold; margin-bottom: 15px; flex-wrap: wrap; gap: 8px; }
+#timer { color: var(--zenlish-blue); font-size: 1.1rem; }
+#hearts-display { font-size: 1.3rem; letter-spacing: 4px; }
+#quiz-countdown { font-size: 1.5rem; color: var(--zenlish-orange); font-weight: 800; background: #fff; padding: 4px 16px; border-radius: 8px; border: 2px solid var(--zenlish-orange); }
+.progress-container { height: 8px; width: 100%; background: #e2e8f0; border-radius: 4px; margin-bottom: 20px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--zenlish-blue), var(--zenlish-orange)); width: 0%; transition: width 0.3s; }
+.badge { background: var(--zenlish-blue); color: white; padding: 6px 14px; border-radius: 6px; font-size: 0.85rem; font-weight: bold; display: inline-block; margin-bottom: 15px; text-transform: uppercase; }
+.screen { display: none; }
+.screen.active { display: block; }
+input[type="text"] { width: 100%; padding: 15px; border: 2px solid #cbd5e1; border-radius: 10px; font-size: 1.05rem; margin-bottom: 15px; outline: none; text-align: center; font-weight: 600; }
+button.btn-core { background: var(--zenlish-blue); color: white; border: none; padding: 15px 30px; font-size: 1.05rem; border-radius: 10px; cursor: pointer; width: 100%; font-weight: bold; box-shadow: 0 4px 6px rgba(0, 55, 244, 0.2); }
+button.btn-core:hover { background: #002bc5; }
+h3 { font-size: 1.1rem; line-height: 1.6; margin-bottom: 15px; color: #1e293b; }
+.hint-line { text-align: center; color: var(--gray); font-size: 0.88rem; margin: 8px 0; }
+/* FLASHCARD PREVIEW */
+.preview-card { background: linear-gradient(135deg, var(--zenlish-blue), #1d4ed8); color: white; border-radius: 15px; padding: 25px; text-align: center; min-height: 160px; display: flex; flex-direction: column; justify-content: center; }
+.preview-card .w { font-size: 1.7rem; font-weight: 800; }
+.preview-card .ipa { opacity: 0.85; font-style: italic; margin: 4px 0 10px; }
+.preview-card .def { font-size: 1.1rem; font-weight: 700; color: #ffe8cf; }
+.preview-card .ctx { font-size: 0.9rem; font-style: italic; margin-top: 10px; opacity: 0.9; }
+.preview-nav { display: flex; gap: 12px; margin-top: 18px; }
+.btn-preview { flex: 1; padding: 14px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; color: white; font-size: 1rem; }
+/* STORY */
+.story-passage { background: #f8fafc; border: 1px solid #e2e8f0; padding: 20px; border-radius: 12px; line-height: 2.4; font-size: 1.03rem; text-align: justify; margin-bottom: 18px; }
+.blank-slot { display: inline-block; min-width: 90px; border-bottom: 3px dotted var(--zenlish-blue); text-align: center; font-weight: 700; }
+.blank-slot.filled { border-bottom: 3px solid var(--success); color: var(--success); }
+.blank-slot.active { border-bottom: 3px solid var(--zenlish-orange); color: var(--zenlish-orange); }
+.opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.opt-btn { padding: 13px 14px; border: 2px solid #cbd5e1; background: white; border-radius: 10px; cursor: pointer; text-align: center; font-weight: 600; font-size: 0.95rem; color: #1e293b; }
+.opt-btn:hover { border-color: var(--zenlish-blue); background: var(--zenlish-light); }
+.opt-btn.correct { background: var(--success) !important; color: white !important; border-color: var(--success) !important; }
+.opt-btn.wrong { background: var(--danger) !important; color: white !important; border-color: var(--danger) !important; }
+/* MEMORY MATCH */
+.memory-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.memory-card { aspect-ratio: 1; background: var(--zenlish-blue); border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.4rem; color: white; font-weight: bold; transition: all 0.2s; padding: 3px; text-align: center; }
+.memory-card.flipped { background: white; border: 2px solid var(--zenlish-blue); color: var(--zenlish-blue); font-size: 0.65rem; font-weight: 700; }
+.memory-card.matched { background: #d1fae5; border: 2px solid var(--success); color: var(--success); font-size: 0.65rem; visibility: visible; opacity: 0.6; pointer-events: none; }
+.memory-card.wrong-flash { background: #fee2e2 !important; border: 2px solid var(--danger) !important; color: var(--danger) !important; }
+.memory-stats { text-align: center; color: var(--gray); font-size: 0.9rem; margin-bottom: 10px; }
+/* SPEED QUIZ */
+.quiz-word-box { background: linear-gradient(135deg, var(--purple), #5b21b6); color: white; border-radius: 15px; padding: 25px; text-align: center; margin-bottom: 15px; }
+.quiz-word-box .w { font-size: 1.5rem; font-weight: 800; }
+#quiz-timerbar-outer { height: 10px; background: #e2e8f0; border-radius: 5px; overflow: hidden; margin-bottom: 15px; }
+#quiz-timerbar-inner { height: 100%; background: linear-gradient(90deg, var(--purple), var(--danger)); width: 100%; transition: width 0.1s linear; }
+/* RESULT */
+.celebration-text { color: var(--zenlish-blue); font-size: 1.6rem; font-weight: 800; margin-bottom: 10px; }
+.stars-display { font-size: 3rem; margin: 15px 0; }
+.certificate-container { margin: 20px 0; display: flex; flex-direction: column; align-items: center; }
+#canvas-cert { max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 10px 20px rgba(0,0,0,0.15); }
+.btn-download { background: var(--zenlish-orange); color: white; border: none; padding: 12px 24px; font-size: 1rem; border-radius: 8px; cursor: pointer; font-weight: bold; margin-top: 15px; }
+.end-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; width: 100%; margin-top: 20px; }
+.btn-alt { background: #64748b; color: white; border: none; padding: 14px; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 1rem; }
+.gameover-box { text-align: center; }
+.gameover-title { color: var(--danger); font-size: 1.8rem; font-weight: 800; margin: 15px 0; }
+</style>
+</head>
+<body oncontextmenu="return false;" oncopy="return false;" oncut="return false;" onpaste="return false;">
+<div id="app">
+    <div class="brand-header">
+        <div class="brand-title">ZENLISH</div>
+        <div class="brand-subtitle">45 TỪ VỰNG TỐC HÀNH</div>
+    </div>
+    <div class="status-bar" id="status-area" style="display:none;">
+        <span id="stage-title">Ôn Tập</span>
+        <div>
+            <span id="quiz-countdown" style="display:none; margin-right:10px;">5s</span>
+            <span id="hearts-display" style="display:none;">❤️❤️❤️</span>
+            <span id="timer">00:00</span>
+        </div>
+    </div>
+    <div class="progress-container" id="progress-area" style="display:none;"><div class="progress-fill" id="progress"></div></div>
+
+    <!-- LOGIN -->
+    <div id="screen-login" class="screen active" style="text-align:center;">
+        <h3 style="margin-bottom:20px; font-weight:700; font-size:1.3rem; color:var(--zenlish-blue);">Thử Thách 45 Từ Vựng Trong 20 Phút</h3>
+        <p style="color:var(--gray); font-size:1rem; margin-bottom:25px; line-height:1.6;">4 chặng gọn nhẹ: Lướt thẻ từ → Truyện chêm liền mạch → Lật thẻ nhớ → Đường đua tốc độ. Chặng cuối chỉ có <strong>3 mạng (❤️❤️❤️)</strong>, mỗi câu 5 giây — sai lần thứ 3 là <strong>Game Over</strong>, phải chơi lại! Chỉ ai thực sự thuộc mới qua được và nhận Chứng nhận.</p>
+        <input type="text" id="student-name" placeholder="NHẬP HỌ TÊN CỦA BẠN..." autocomplete="off">
+        <button class="btn-core" onclick="validateLogin()">BẮT ĐẦU</button>
+    </div>
+
+    <!-- GAMEPLAY -->
+    <div id="screen-game" class="screen">
+        <div class="badge" id="round-badge">CHẶNG 1: LƯỚT NHANH THẺ TỪ</div>
+
+        <div id="game-preview" class="sub-game" style="display:none;">
+            <h3>Lướt qua 45 từ một lượt — bấm "Tiếp" để xem từ kế tiếp:</h3>
+            <div class="preview-card">
+                <div class="w" id="pv-word">word</div>
+                <div class="ipa" id="pv-ipa">/ipa/</div>
+                <div class="def" id="pv-def">nghĩa</div>
+                <div class="ctx" id="pv-ctx">Ví dụ...</div>
+            </div>
+            <div class="preview-nav">
+                <button class="btn-preview" style="background:var(--zenlish-orange);" onclick="previewNext()">Tiếp ➔</button>
+            </div>
+            <p class="hint-line" id="pv-status"></p>
+        </div>
+
+        <div id="game-story" class="sub-game" style="display:none;">
+            <h3 id="story-chapter-title">Chương 1</h3>
+            <div class="story-passage" id="story-passage-box"></div>
+            <div id="story-blank-question" style="display:none;">
+                <p class="hint-line" id="story-blank-hint">Chọn từ đúng để điền vào chỗ trống được tô cam:</p>
+                <div class="opt-grid" id="story-opt-box"></div>
+            </div>
+            <button id="story-next-chapter-btn" class="btn-core" style="display:none; margin-top:15px; background:var(--zenlish-orange);" onclick="nextChapter()">CHƯƠNG TIẾP THEO ➔</button>
+        </div>
+
+        <div id="game-memory" class="sub-game" style="display:none;">
+            <h3>Lật 2 thẻ để tìm cặp Anh - Việt khớp nhau:</h3>
+            <p class="memory-stats" id="memory-stats"></p>
+            <div class="memory-grid" id="memory-grid-box"></div>
+        </div>
+
+        <div id="game-quiz" class="sub-game" style="display:none;">
+            <h3>Trả lời thật nhanh — sai 3 lần là Game Over!</h3>
+            <div id="quiz-timerbar-outer"><div id="quiz-timerbar-inner"></div></div>
+            <div class="quiz-word-box">
+                <div id="quiz-prompt" class="w">Câu hỏi</div>
+            </div>
+            <div class="opt-grid" id="quiz-opt-box" style="grid-template-columns: 1fr;"></div>
+        </div>
+
+        <div id="game-gameover" class="sub-game gameover-box" style="display:none;">
+            <div class="gameover-title">💥 GAME OVER 💥</div>
+            <p style="color:var(--gray); margin-bottom:20px;" id="gameover-stats"></p>
+            <div class="end-actions">
+                <button class="btn-alt" style="background:var(--zenlish-orange);" onclick="retryQuizOnly()">🔁 Thử Lại Chặng Tốc Độ</button>
+                <button class="btn-alt" onclick="restartQuiz()">📖 Học Lại Từ Đầu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESULT -->
+    <div id="screen-result" class="screen" style="text-align:center;">
+        <div class="celebration-text" id="celebration-title">CHÚC MỪNG BẠN ĐÃ QUA ĐƯỢC!</div>
+        <div class="stars-display" id="stars-display">⭐⭐⭐</div>
+        <p style="color:var(--gray); font-size:1.05rem; margin-bottom:5px;" id="result-summary"></p>
+        <div class="certificate-container">
+            <canvas id="canvas-cert" width="800" height="550"></canvas>
+            <button class="btn-download" onclick="downloadCertificate()">📥 TẢI CHỨNG NHẬN ĐIỆN TỬ</button>
+        </div>
+        <div class="end-actions">
+            <button class="btn-alt" onclick="restartQuiz()">🔄 CHƠI LẠI ĐỂ KHẮC SÂU HƠN</button>
+        </div>
+    </div>
+</div>
+<script>
+function honestyShuffle(arr) { return arr.slice().sort(() => Math.random() - 0.5); }
+
+// ==================== DATASET: 45 TỪ VỰNG ====================
+const vocabDataset = [
+    { word: "general manager", type: "n phrase", ipa: "/ˈdʒenrəl ˈmænɪdʒə(r)/", definition: "tổng giám đốc", synonym: "top company executive", sentence: "The _______ chaired the strategy meeting this morning.", trans: "Tổng giám đốc đã chủ trì cuộc họp chiến lược sáng nay." },
+    { word: "preservation", type: "n", ipa: "/ˌprezəˈveɪʃn/", definition: "sự bảo tồn, gìn giữ", synonym: "conservation", sentence: "The city prioritizes the _______ of its historic buildings.", trans: "Thành phố ưu tiên việc bảo tồn các tòa nhà lịch sử." },
+    { word: "primary goal", type: "n phrase", ipa: "/ˈpraɪ.mer.i ɡoʊl/", definition: "mục tiêu chính", synonym: "main objective", sentence: "The _______ of the campaign is to increase brand awareness.", trans: "Mục tiêu chính của chiến dịch là tăng độ nhận diện thương hiệu." },
+    { word: "overseas market", type: "n phrase", ipa: "/ˌəʊvəˈsiːz ˈmɑːkɪt/", definition: "thị trường nước ngoài", synonym: "foreign market", sentence: "The company plans to expand into the _______.", trans: "Công ty có kế hoạch mở rộng sang thị trường nước ngoài." },
+    { word: "committee", type: "n", ipa: "/kəˈmɪti/", definition: "ủy ban, hội đồng", synonym: "organizing panel", sentence: "The event _______ met to finalize the expo schedule.", trans: "Ủy ban tổ chức sự kiện đã họp để hoàn thiện lịch trình hội chợ." },
+    { word: "booth", type: "n", ipa: "/buːð/", definition: "gian hàng (tại hội chợ, triển lãm)", synonym: "exhibition stall", sentence: "Our company rented a large _______ at the trade expo.", trans: "Công ty chúng tôi đã thuê một gian hàng lớn tại hội chợ triển lãm." },
+    { word: "expo", type: "n", ipa: "/ˈekspəʊ/", definition: "hội chợ triển lãm", synonym: "trade exhibition", sentence: "The tech _______ attracted visitors from around the world.", trans: "Hội chợ triển lãm công nghệ đã thu hút khách tham quan từ khắp nơi trên thế giới." },
+    { word: "appliance", type: "n", ipa: "/əˈplaɪəns/", definition: "thiết bị, đồ gia dụng (điện máy)", synonym: "household device", sentence: "The store sells a wide range of kitchen _______.", trans: "Cửa hàng bán rất nhiều loại thiết bị nhà bếp." },
+    { word: "name tag", type: "n phrase", ipa: "/ˈneɪm tæɡ/", definition: "thẻ tên", synonym: "identification badge", sentence: "Every visitor received a _______ at the registration desk.", trans: "Mỗi khách tham quan đều nhận được một thẻ tên tại bàn đăng ký." },
+    { word: "orientation", type: "n", ipa: "/ˌɔːriənˈteɪʃn/", definition: "buổi định hướng (nhân viên mới)", synonym: "onboarding briefing", sentence: "New employees attend an _______ session on their first day.", trans: "Nhân viên mới tham dự một buổi định hướng vào ngày đầu tiên." },
+    { word: "vendor", type: "n", ipa: "/ˈvendə(r)/", definition: "nhà cung cấp, người bán hàng", synonym: "supplier", sentence: "The company selected a reliable _______ for office supplies.", trans: "Công ty đã chọn một nhà cung cấp đáng tin cậy cho văn phòng phẩm." },
+    { word: "attendance", type: "n", ipa: "/əˈten.dəns/", definition: "sự tham dự, số lượng người tham dự", synonym: "turnout", sentence: "_______ at the annual conference exceeded expectations this year.", trans: "Số lượng người tham dự hội nghị thường niên năm nay đã vượt xa mong đợi." },
+    { word: "passenger", type: "n", ipa: "/ˈpæs.ən.dʒɚ/", definition: "hành khách", synonym: "traveler", sentence: "The airline apologized to _______ for the delay.", trans: "Hãng hàng không đã xin lỗi hành khách vì sự chậm trễ." },
+    { word: "representative", type: "n", ipa: "/ˌrep.rɪˈzen.t̬ə.tɪv/", definition: "người đại diện", synonym: "spokesperson", sentence: "A company _______ addressed the audience at the expo.", trans: "Một người đại diện công ty đã phát biểu trước khán giả tại hội chợ." },
+    { word: "deliver a speech", type: "phrase", ipa: "/dɪˈlɪv.ɚ ə spiːtʃ/", definition: "phát biểu, đọc diễn văn", synonym: "give a talk", sentence: "The general manager will _______ at the opening ceremony.", trans: "Tổng giám đốc sẽ phát biểu tại lễ khai mạc." },
+    { word: "press coverage", type: "n phrase", ipa: "/pres ˈkʌvərɪdʒ/", definition: "sự đưa tin của báo chí", synonym: "media attention", sentence: "The launch event received extensive _______.", trans: "Sự kiện ra mắt đã nhận được sự đưa tin rộng rãi từ báo chí." },
+    { word: "extend", type: "v", ipa: "/ɪkˈstend/", definition: "kéo dài; mở rộng; gửi (lời mời)", synonym: "prolong or expand", sentence: "The company decided to _______ the marketing campaign by a month.", trans: "Công ty đã quyết định kéo dài chiến dịch marketing thêm một tháng." },
+    { word: "renovation", type: "n", ipa: "/ˌren.əˈveɪ.ʃən/", definition: "sự cải tạo, nâng cấp", synonym: "remodeling", sentence: "The office building is undergoing a major _______.", trans: "Tòa nhà văn phòng đang trải qua một đợt cải tạo lớn." },
+    { word: "grand reopening", type: "n phrase", ipa: "/ɡrænd riˈoʊ.pən.ɪŋ/", definition: "lễ khai trương lại", synonym: "relaunch celebration", sentence: "The renovated store held a _______ last weekend.", trans: "Cửa hàng vừa cải tạo đã tổ chức lễ khai trương lại vào cuối tuần trước." },
+    { word: "thoroughly", type: "adv", ipa: "/ˈθʌrəli/", definition: "một cách kỹ lưỡng, cặn kẽ", synonym: "completely and carefully", sentence: "The inspector examined the equipment _______ before approval.", trans: "Thanh tra viên đã kiểm tra thiết bị một cách kỹ lưỡng trước khi phê duyệt." },
+    { word: "depend on", type: "v", ipa: "/dɪˈpend ɒn/", definition: "phụ thuộc vào, dựa vào", synonym: "rely on", sentence: "The renovation timeline will _______ the delivery of materials.", trans: "Tiến độ cải tạo sẽ phụ thuộc vào việc giao vật liệu." },
+    { word: "remain", type: "v", ipa: "/rɪˈmeɪn/", definition: "duy trì, vẫn còn", synonym: "stay or continue", sentence: "Despite the challenges, team morale _______ high.", trans: "Bất chấp khó khăn, tinh thần của đội vẫn duy trì ở mức cao." },
+    { word: "involved in", type: "adj/v phrase", ipa: "/ɪnˈvɒlvd ɪn/", definition: "liên quan đến, tham gia vào", synonym: "engaged with", sentence: "Management remained closely _______ every stage of construction.", trans: "Ban quản lý vẫn tham gia sát sao vào mọi giai đoạn thi công." },
+    { word: "initial", type: "adj", ipa: "/ɪˈnɪʃ.əl/", definition: "ban đầu", synonym: "first or original", sentence: "The _______ meeting focused on setting clear contract terms.", trans: "Cuộc họp ban đầu tập trung vào việc thiết lập rõ ràng các điều khoản hợp đồng." },
+    { word: "term", type: "n", ipa: "/tɜːm/", definition: "điều khoản (hợp đồng), thời hạn", synonym: "condition or clause", sentence: "Both parties agreed to the new contract _______.", trans: "Cả hai bên đã đồng ý với điều khoản hợp đồng mới." },
+    { word: "rule", type: "n, v", ipa: "/ruːl/", definition: "quy tắc; quy định / phán quyết", synonym: "regulation", sentence: "All contractors must follow strict safety _______.", trans: "Tất cả nhà thầu phải tuân theo các quy tắc an toàn nghiêm ngặt." },
+    { word: "closure", type: "n", ipa: "/ˈkloʊ.ʒɚ/", definition: "sự đóng cửa", synonym: "shutdown", sentence: "The road _______ caused significant traffic delays downtown.", trans: "Việc đóng cửa con đường đã gây ra tình trạng ùn tắc giao thông nghiêm trọng ở trung tâm thành phố." },
+    { word: "historic site", type: "n phrase", ipa: "/hɪˈstɔːr.ɪk saɪt/", definition: "di tích lịch sử", synonym: "heritage landmark", sentence: "The company's headquarters is located near a famous _______.", trans: "Trụ sở công ty nằm gần một di tích lịch sử nổi tiếng." },
+    { word: "catch a taxi", type: "v phrase", ipa: "/kætʃ ə ˈtæksi/", definition: "bắt taxi", synonym: "hail a cab", sentence: "She had to _______ to make it to the airport on time.", trans: "Cô ấy phải bắt taxi để kịp ra sân bay đúng giờ." },
+    { word: "luggage", type: "n", ipa: "/ˈlʌɡ.ɪdʒ/", definition: "hành lý", synonym: "baggage", sentence: "Passengers must label their _______ before boarding.", trans: "Hành khách phải dán nhãn hành lý trước khi lên máy bay." },
+    { word: "medical apparel", type: "n phrase", ipa: "/ˈmedɪkl əˈpærəl/", definition: "trang phục y tế", synonym: "healthcare uniforms", sentence: "The clinic ordered new _______ for its staff.", trans: "Phòng khám đã đặt mua trang phục y tế mới cho nhân viên." },
+    { word: "harvest", type: "n, v", ipa: "/ˈhɑːr.vəst/", definition: "vụ thu hoạch; thu hoạch", synonym: "crop yield", sentence: "This year's _______ was the best in a decade.", trans: "Vụ thu hoạch năm nay là tốt nhất trong một thập kỷ." },
+    { word: "individual", type: "n, adj", ipa: "/ˌɪn.dəˈvɪdʒ.u.əl/", definition: "cá nhân; riêng lẻ", synonym: "single person", sentence: "The award recognizes one outstanding _______ each year.", trans: "Giải thưởng vinh danh một cá nhân xuất sắc mỗi năm." },
+    { word: "inquisitive nature", type: "n phrase", ipa: "/ɪnˈkwɪzətɪv ˈneɪtʃə(r)/", definition: "bản tính tò mò, ham học hỏi", synonym: "curious personality", sentence: "Her _______ makes her an excellent researcher.", trans: "Bản tính tò mò của cô ấy khiến cô trở thành một nhà nghiên cứu xuất sắc." },
+    { word: "attribute", type: "v, n", ipa: "/əˈtrɪbjuːt/", definition: "quy cho là do (v), đặc tính (n)", synonym: "credit to / trait", sentence: "Analysts _______ the company's growth to its innovative strategy.", trans: "Các nhà phân tích cho rằng sự tăng trưởng của công ty là nhờ chiến lược đổi mới." },
+    { word: "promote", type: "v", ipa: "/prəˈmoʊt/", definition: "thăng chức; quảng bá; thúc đẩy", synonym: "advance or publicize", sentence: "She was recently _______ to senior manager.", trans: "Cô ấy vừa được thăng chức lên quản lý cấp cao." },
+    { word: "recruit", type: "v, n", ipa: "/rɪˈkruːt/", definition: "tuyển dụng (v), lính mới/nhân sự mới (n)", synonym: "hire / new member", sentence: "The HR department plans to _______ ten new engineers.", trans: "Phòng nhân sự có kế hoạch tuyển dụng mười kỹ sư mới." },
+    { word: "development", type: "n", ipa: "/dɪˈvel.əp.mənt/", definition: "sự phát triển", synonym: "growth or progress", sentence: "The company invests heavily in product _______.", trans: "Công ty đầu tư mạnh vào sự phát triển sản phẩm." },
+    { word: "increase", type: "v, n", ipa: "/ɪnˈkriːs/", definition: "tăng lên; sự gia tăng", synonym: "rise or growth", sentence: "Sales showed a significant _______ this quarter.", trans: "Doanh số ghi nhận một sự gia tăng đáng kể trong quý này." },
+    { word: "revision", type: "n", ipa: "/rɪˈvɪʒn/", definition: "bản chỉnh sửa, sự xem xét lại", synonym: "amended draft", sentence: "The final _______ of the report was approved yesterday.", trans: "Bản chỉnh sửa cuối cùng của báo cáo đã được phê duyệt hôm qua." },
+    { word: "go into production", type: "v phrase", ipa: "/ɡəʊ ˈɪntə prəˈdʌkʃn/", definition: "đi vào sản xuất", synonym: "start being manufactured", sentence: "The new appliance will _______ next month.", trans: "Sản phẩm mới sẽ đi vào sản xuất vào tháng tới." },
+    { word: "be responsible for", type: "v phrase", ipa: "/bi rɪˈspɒnsəbl fɔː(r)/", definition: "chịu trách nhiệm cho", synonym: "be in charge of", sentence: "The logistics team is _______ selecting the shipping method.", trans: "Đội hậu cần chịu trách nhiệm lựa chọn phương thức vận chuyển." },
+    { word: "shipping method", type: "n phrase", ipa: "/ˈʃɪpɪŋ ˈmeθəd/", definition: "phương thức vận chuyển", synonym: "delivery option", sentence: "Customers can choose their preferred _______ at checkout.", trans: "Khách hàng có thể chọn phương thức vận chuyển ưa thích khi thanh toán." },
+    { word: "interest", type: "n", ipa: "/ˈɪntrəst/", definition: "sự quan tâm, tiền lãi (ngân hàng)", synonym: "curiosity / loan rate", sentence: "The bank adjusted its _______ rate for business loans.", trans: "Ngân hàng đã điều chỉnh mức lãi suất cho vay doanh nghiệp." },
+    { word: "operate", type: "v", ipa: "/ˈɒpəreɪt/", definition: "vận hành, hoạt động", synonym: "function or run", sentence: "The factory continues to _______ around the clock.", trans: "Nhà máy tiếp tục vận hành liên tục suốt ngày đêm." }
+];
+
+// ==================== 4 CHƯƠNG TRUYỆN LIỀN MẠCH (45 từ) ====================
+const STORY_CHAPTERS = [
+    { title: "Chương 1: Chuẩn Bị Hội Chợ", text: "Cuộc họp do chính {{general manager}} chủ trì, ông nhấn mạnh tầm quan trọng của việc {{preservation}} các giá trị văn hóa doanh nghiệp trong suốt quá trình mở rộng. Sáng nay, phòng marketing họp bàn về {{primary goal}} của công ty trong quý này: tăng cường quan hệ với {{overseas market}}. Đội ngũ {{committee}} tổ chức sự kiện đã quyết định thuê một {{booth}} tại {{expo}} công nghệ lớn nhất năm để giới thiệu dòng {{appliance}} gia dụng mới nhất. Trước ngày diễn ra sự kiện, mỗi nhân viên tham gia đều nhận được một {{name tag}} riêng và tham dự buổi {{orientation}} ngắn để nắm rõ quy trình làm việc. Bên cạnh gian hàng chính, công ty cũng mời một vài {{vendor}} địa phương cùng hợp tác trưng bày sản phẩm." },
+    { title: "Chương 2: Ngày Khai Mạc", text: "Ngày khai mạc, {{attendance}} vượt xa mong đợi, thu hút rất đông {{passenger}} từ sân bay ghé qua trên đường công tác. Một vị {{representative}} cấp cao đã {{deliver a speech}} ngắn gọn nhưng đầy cảm hứng trước toàn thể khách tham dự. Sự kiện còn nhận được {{press coverage}} tích cực từ nhiều tờ báo lớn, giúp nâng cao độ nhận diện thương hiệu. Sau hội chợ, ban giám đốc quyết định {{extend}} chiến dịch quảng bá thêm một tháng để duy trì đà tăng trưởng. Đồng thời, công ty cũng công bố kế hoạch {{renovation}} toàn bộ trụ sở chính, chuẩn bị cho buổi {{grand reopening}} hoành tráng vào cuối năm. Trước khi bắt tay vào sửa chữa, đội kỹ thuật đã {{thoroughly}} kiểm tra lại toàn bộ hệ thống điện và nước. Dự án cải tạo lần này sẽ {{depend on}} tiến độ giao vật liệu xây dựng, và mọi thứ vẫn đang {{remain}} đúng kế hoạch ban đầu." },
+    { title: "Chương 3: Cải Tạo Trụ Sở", text: "Ban quản lý cũng {{involved in}} việc giám sát từng giai đoạn thi công để đảm bảo chất lượng công trình. Trong buổi họp {{initial}} đầu tiên, các {{term}} hợp tác với nhà thầu cải tạo đã được thống nhất rõ ràng, kèm theo một số {{rule}} bắt buộc về an toàn lao động. Trong thời gian thi công, một phần tòa nhà buộc phải tạm thời {{closure}} để đảm bảo an toàn. Vì trụ sở công ty nằm gần một {{historic site}} nổi tiếng của thành phố, đội thiết kế phải cân nhắc giữ gìn kiến trúc xung quanh. Trong lúc chờ đến cuộc họp tiếp theo, giám đốc vội vàng {{catch a taxi}} ra sân bay, mang theo vài kiện {{luggage}} công tác. Tại một chi nhánh khác, đội y tế nội bộ vừa nhận được lô {{medical apparel}} mới để phục vụ nhân viên trong mùa dịch. Ở mảng nông nghiệp của tập đoàn, vụ {{harvest}} năm nay được đánh giá là bội thu nhờ thời tiết thuận lợi." },
+    { title: "Chương 4: Nhân Sự & Kinh Doanh", text: "Ban nhân sự luôn đánh giá cao những {{individual}} có {{inquisitive nature}}, sẵn sàng học hỏi cái mới. Nhiều lãnh đạo {{attribute}} thành công của công ty cho tinh thần đổi mới không ngừng của toàn thể nhân viên. Nhờ những đóng góp nổi bật, một quản lý trẻ vừa được {{promote}} lên vị trí cao hơn. Song song đó, phòng nhân sự cũng đang tích cực {{recruit}} thêm nhân tài cho các dự án {{development}} sắp tới. Doanh số quý này ghi nhận một mức {{increase}} đáng kể so với cùng kỳ năm ngoái. Trước khi công bố chính thức, tài liệu báo cáo đã trải qua một vòng {{revision}} kỹ lưỡng. Sản phẩm mới cũng chính thức {{go into production}} sau nhiều tháng thử nghiệm. Đội vận hành kho bãi {{be responsible for}} việc lựa chọn {{shipping method}} phù hợp nhất cho từng loại hàng hóa. Ngân hàng thông báo mức {{interest}} cho vay sẽ điều chỉnh nhẹ trong quý tới. Toàn bộ hệ thống nhà máy hiện vẫn đang {{operate}} ổn định suốt 24/7." }
+];
+
+function getWordData(w) { return vocabDataset.find(v => v.word === w); }
+
+// ==================== STATE ====================
+let studentName = "";
+let elapsedSeconds = 0, timerInterval = null;
+let currentSubGame = "";
+let totalUnits = 0, doneUnits = 0;
+
+let previewQueue = [], previewIdx = 0;
+let chapterIdx = 0, chapterBlanks = [], blankIdx = 0, chapterSegments = [];
+let memoryRounds = [], memoryRoundIdx = 0, memoryFlipped = [], memoryMatchedCount = 0, memoryLock = false;
+let quizQueue = [], quizIdx = 0, quizLives = 3, quizTimer = null, quizSecs = 5, quizMistakes = 0;
+
+function setProgress(val) { document.getElementById("progress").style.width = Math.min(100, Math.round(val)) + "%"; }
+function incrementDone(n = 1) { doneUnits += n; setProgress((doneUnits / totalUnits) * 100); }
+
+function validateLogin() {
+    let input = document.getElementById("student-name").value.trim();
+    if (!input) { alert("Vui lòng điền họ và tên!"); return; }
+    studentName = input.toUpperCase();
+    document.getElementById("screen-login").classList.remove("active");
+    document.getElementById("screen-game").classList.add("active");
+    document.getElementById("status-area").style.display = "flex";
+    document.getElementById("progress-area").style.display = "block";
+    resetStateAndStart();
+}
+function resetStateAndStart() {
+    totalUnits = vocabDataset.length /*preview*/ + vocabDataset.length /*story*/ + vocabDataset.length /*memory*/ + vocabDataset.length /*quiz*/;
+    doneUnits = 0;
+    setProgress(0);
+    startStopwatch();
+    runPreviewStage();
+}
+function startStopwatch() {
+    clearInterval(timerInterval); elapsedSeconds = 0;
+    timerInterval = setInterval(() => {
+        elapsedSeconds++;
+        let m = Math.floor(elapsedSeconds / 60), s = elapsedSeconds % 60;
+        document.getElementById("timer").innerText = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    }, 1000);
+}
+function hideAllSubGames() {
+    document.querySelectorAll('.sub-game').forEach(g => g.style.display = 'none');
+    document.getElementById("quiz-countdown").style.display = 'none';
+    document.getElementById("hearts-display").style.display = 'none';
+    clearInterval(quizTimer);
+}
+
+// ==================== CHẶNG 1: LƯỚT NHANH THẺ TỪ ====================
+function runPreviewStage() {
+    hideAllSubGames();
+    currentSubGame = "preview";
+    document.getElementById("game-preview").style.display = 'block';
+    document.getElementById("stage-title").innerText = "Chặng 1: Lướt Nhanh Thẻ Từ";
+    document.getElementById("round-badge").innerText = "CHẶNG 1: LƯỚT NHANH THẺ TỪ";
+    previewQueue = vocabDataset;
+    previewIdx = 0;
+    showPreviewCard();
+}
+function showPreviewCard() {
+    if (previewIdx >= previewQueue.length) { runStoryStage(); return; }
+    let item = previewQueue[previewIdx];
+    document.getElementById("pv-word").innerHTML = `${item.word} <span style="font-size:1rem; opacity:0.8;">(${item.type})</span>`;
+    document.getElementById("pv-ipa").innerText = item.ipa;
+    document.getElementById("pv-def").innerText = item.definition;
+    document.getElementById("pv-ctx").innerText = item.sentence.replace("_______", item.word);
+    document.getElementById("pv-status").innerText = `Thẻ ${previewIdx + 1}/${previewQueue.length}`;
+    incrementDone(1);
+}
+function previewNext() {
+    previewIdx++;
+    showPreviewCard();
+}
+
+// ==================== CHẶNG 2: TRUYỆN CHÊM LIỀN MẠCH ====================
+function runStoryStage() {
+    hideAllSubGames();
+    currentSubGame = "story";
+    document.getElementById("game-story").style.display = 'block';
+    document.getElementById("stage-title").innerText = "Chặng 2: Truyện Chêm Liền Mạch";
+    chapterIdx = 0;
+    loadChapter();
+}
+function loadChapter() {
+    if (chapterIdx >= STORY_CHAPTERS.length) { runMemoryStage(); return; }
+    let chapter = STORY_CHAPTERS[chapterIdx];
+    document.getElementById("round-badge").innerText = `CHẶNG 2: ${chapter.title.toUpperCase()} (${chapterIdx + 1}/${STORY_CHAPTERS.length})`;
+    document.getElementById("story-chapter-title").innerText = chapter.title;
+    chapterSegments = chapter.text.split(/\{\{(.*?)\}\}/);
+    // odd indices are blank words
+    chapterBlanks = [];
+    for (let i = 1; i < chapterSegments.length; i += 2) chapterBlanks.push(i);
+    blankIdx = 0;
+    document.getElementById("story-next-chapter-btn").style.display = 'none';
+    renderChapterPassage();
+    showChapterBlankQuestion();
+}
+function renderChapterPassage() {
+    let html = "";
+    for (let i = 0; i < chapterSegments.length; i++) {
+        if (i % 2 === 0) html += chapterSegments[i];
+        else {
+            let segIdxInBlanks = chapterBlanks.indexOf(i);
+            if (segIdxInBlanks < blankIdx) html += `<span class="blank-slot filled">${chapterSegments[i]}</span>`;
+            else if (segIdxInBlanks === blankIdx) html += `<span class="blank-slot active">▁▁▁▁▁▁</span>`;
+            else html += `<span class="blank-slot">▁▁▁▁▁▁</span>`;
+        }
+    }
+    document.getElementById("story-passage-box").innerHTML = html;
+}
+function showChapterBlankQuestion() {
+    if (blankIdx >= chapterBlanks.length) {
+        document.getElementById("story-blank-question").style.display = 'none';
+        document.getElementById("story-next-chapter-btn").style.display = 'block';
+        return;
+    }
+    document.getElementById("story-blank-question").style.display = 'block';
+    let word = chapterSegments[chapterBlanks[blankIdx]];
+    let distractorPool = vocabDataset.filter(v => v.word !== word).map(v => v.word);
+    let distractors = honestyShuffle(distractorPool).slice(0, 3);
+    let opts = honestyShuffle([word, ...distractors]);
+    let box = document.getElementById("story-opt-box"); box.innerHTML = "";
+    let resolved = false;
+    opts.forEach(opt => {
+        let btn = document.createElement("button");
+        btn.className = "opt-btn"; btn.innerText = opt;
+        btn.onclick = () => {
+            if (resolved) return; resolved = true;
+            document.querySelectorAll("#story-opt-box .opt-btn").forEach(b => b.style.pointerEvents = "none");
+            let isCorrect = (opt === word);
+            btn.classList.add(isCorrect ? "correct" : "wrong");
+            if (!isCorrect) document.querySelectorAll("#story-opt-box .opt-btn").forEach(b => { if (b.innerText === word) b.classList.add("correct"); });
+            incrementDone(1);
+            setTimeout(() => {
+                blankIdx++;
+                renderChapterPassage();
+                showChapterBlankQuestion();
+            }, isCorrect ? 500 : 1100);
+        };
+        box.appendChild(btn);
+    });
+}
+function nextChapter() {
+    chapterIdx++;
+    loadChapter();
+}
+
+// ==================== CHẶNG 3: LẬT THẺ NHỚ (MEMORY MATCH) ====================
+function runMemoryStage() {
+    hideAllSubGames();
+    currentSubGame = "memory";
+    document.getElementById("game-memory").style.display = 'block';
+    document.getElementById("stage-title").innerText = "Chặng 3: Lật Thẻ Nhớ";
+    let shuffledWords = honestyShuffle(vocabDataset);
+    const ROUND_SIZE = 9;
+    memoryRounds = [];
+    for (let i = 0; i < shuffledWords.length; i += ROUND_SIZE) memoryRounds.push(shuffledWords.slice(i, i + ROUND_SIZE));
+    memoryRoundIdx = 0;
+    loadMemoryRound();
+}
+function loadMemoryRound() {
+    if (memoryRoundIdx >= memoryRounds.length) { runQuizStage(); return; }
+    document.getElementById("round-badge").innerText = `CHẶNG 3: LẬT THẺ NHỚ — VÒNG ${memoryRoundIdx + 1}/${memoryRounds.length}`;
+    let subset = memoryRounds[memoryRoundIdx];
+    let cards = [];
+    subset.forEach(item => {
+        cards.push({ id: item.word, text: item.word, type: 'eng' });
+        cards.push({ id: item.word, text: item.definition, type: 'mean' });
+    });
+    let shuffledCards = honestyShuffle(cards);
+    memoryFlipped = []; memoryMatchedCount = 0; memoryLock = false;
+    document.getElementById("memory-stats").innerText = `Cặp đã tìm: 0/${subset.length}`;
+    let grid = document.getElementById("memory-grid-box"); grid.innerHTML = "";
+    shuffledCards.forEach((card, idx) => {
+        let el = document.createElement("div");
+        el.className = "memory-card"; el.innerText = "?";
+        el.id = `mem-card-${idx}`;
+        el.setAttribute("data-id", card.id); el.setAttribute("data-type", card.type); el.setAttribute("data-text", card.text);
+        el.onclick = () => flipMemoryCard(idx, subset.length);
+        grid.appendChild(el);
+    });
+}
+function flipMemoryCard(idx, totalPairs) {
+    if (memoryLock) return;
+    let el = document.getElementById(`mem-card-${idx}`);
+    if (el.classList.contains('flipped') || el.classList.contains('matched')) return;
+    if (memoryFlipped.length >= 2) return;
+    el.classList.add('flipped'); el.innerText = el.getAttribute('data-text');
+    memoryFlipped.push(idx);
+    if (memoryFlipped.length === 2) {
+        memoryLock = true;
+        let [i1, i2] = memoryFlipped;
+        let e1 = document.getElementById(`mem-card-${i1}`), e2 = document.getElementById(`mem-card-${i2}`);
+        let sameId = e1.getAttribute('data-id') === e2.getAttribute('data-id');
+        let diffType = e1.getAttribute('data-type') !== e2.getAttribute('data-type');
+        if (sameId && diffType) {
+            setTimeout(() => {
+                e1.classList.remove('flipped'); e1.classList.add('matched');
+                e2.classList.remove('flipped'); e2.classList.add('matched');
+                memoryMatchedCount++;
+                incrementDone(1);
+                document.getElementById("memory-stats").innerText = `Cặp đã tìm: ${memoryMatchedCount}/${totalPairs}`;
+                memoryFlipped = []; memoryLock = false;
+                if (memoryMatchedCount >= totalPairs) { memoryRoundIdx++; setTimeout(loadMemoryRound, 500); }
+            }, 400);
+        } else {
+            e1.classList.add('wrong-flash'); e2.classList.add('wrong-flash');
+            setTimeout(() => {
+                e1.classList.remove('flipped', 'wrong-flash'); e1.innerText = "?";
+                e2.classList.remove('flipped', 'wrong-flash'); e2.innerText = "?";
+                memoryFlipped = []; memoryLock = false;
+            }, 900);
+        }
+    }
+}
+
+// ==================== CHẶNG 4: ĐƯỜNG ĐUA TỐC ĐỘ (3 MẠNG, 5S) ====================
+function runQuizStage() {
+    hideAllSubGames();
+    currentSubGame = "quiz";
+    document.getElementById("game-quiz").style.display = 'block';
+    document.getElementById("stage-title").innerText = "Chặng 4: Đường Đua Tốc Độ";
+    document.getElementById("quiz-countdown").style.display = 'inline-block';
+    document.getElementById("hearts-display").style.display = 'inline-block';
+    quizQueue = honestyShuffle(vocabDataset);
+    quizIdx = 0; quizLives = 3; quizMistakes = 0;
+    updateHeartsDisplay();
+    showQuizQuestion();
+}
+function updateHeartsDisplay() {
+    let hearts = "❤️".repeat(quizLives) + "🖤".repeat(3 - quizLives);
+    document.getElementById("hearts-display").innerText = hearts;
+}
+function showQuizQuestion() {
+    clearInterval(quizTimer);
+    if (quizIdx >= quizQueue.length) { finishSuccess(); return; }
+    let item = quizQueue[quizIdx];
+    document.getElementById("round-badge").innerText = `CHẶNG 4: SPEED RACE (${quizIdx + 1}/${quizQueue.length})`;
+    let isWordToDef = (quizIdx % 2 === 0);
+    let correctText = isWordToDef ? item.definition : `${item.word} (${item.type})`;
+    document.getElementById("quiz-prompt").innerHTML = isWordToDef
+        ? `"${item.word}" (${item.type}) nghĩa là gì?`
+        : `Nghĩa "${item.definition}" ứng với từ nào?`;
+    let distractors = isWordToDef
+        ? honestyShuffle(vocabDataset.filter(v => v.word !== item.word).map(v => v.definition)).slice(0, 3)
+        : honestyShuffle(vocabDataset.filter(v => v.word !== item.word).map(v => `${v.word} (${v.type})`)).slice(0, 3);
+    let opts = honestyShuffle([correctText, ...distractors]);
+    let box = document.getElementById("quiz-opt-box"); box.innerHTML = "";
+    opts.forEach(opt => {
+        let btn = document.createElement("button");
+        btn.className = "opt-btn"; btn.innerText = opt;
+        btn.onclick = () => resolveQuiz(opt === correctText, btn, correctText);
+        box.appendChild(btn);
+    });
+    quizSecs = 5;
+    document.getElementById("quiz-countdown").innerText = `${quizSecs}s`;
+    document.getElementById("quiz-timerbar-inner").style.width = "100%";
+    let msLeft = 5000;
+    quizTimer = setInterval(() => {
+        msLeft -= 100;
+        document.getElementById("quiz-timerbar-inner").style.width = Math.max(0, (msLeft / 5000) * 100) + "%";
+        document.getElementById("quiz-countdown").innerText = `${Math.ceil(msLeft / 1000)}s`;
+        if (msLeft <= 0) { clearInterval(quizTimer); resolveQuiz(false, null, correctText); }
+    }, 100);
+}
+function resolveQuiz(isCorrect, btn, correctText) {
+    clearInterval(quizTimer);
+    document.querySelectorAll("#quiz-opt-box .opt-btn").forEach(b => b.style.pointerEvents = "none");
+    if (btn) btn.classList.add(isCorrect ? "correct" : "wrong");
+    if (!isCorrect) document.querySelectorAll("#quiz-opt-box .opt-btn").forEach(b => { if (b.innerText === correctText) b.classList.add("correct"); });
+    incrementDone(1);
+    if (!isCorrect) {
+        quizMistakes++;
+        quizLives--;
+        updateHeartsDisplay();
+        if (quizLives <= 0) {
+            setTimeout(() => { showGameOver(); }, 900);
+            return;
+        }
+    }
+    setTimeout(() => { quizIdx++; showQuizQuestion(); }, isCorrect ? 450 : 900);
+}
+function showGameOver() {
+    hideAllSubGames();
+    currentSubGame = "gameover";
+    document.getElementById("game-gameover").style.display = 'block';
+    document.getElementById("round-badge").innerText = "GAME OVER";
+    document.getElementById("gameover-stats").innerText = `Bạn đã trả lời đúng ${quizIdx}/${quizQueue.length} câu trước khi hết mạng. Ôn lại và thử lại nhé!`;
+}
+function retryQuizOnly() {
+    document.getElementById("game-gameover").style.display = 'none';
+    runQuizStage();
+}
+
+// ==================== KẾT THÚC (THÀNH CÔNG) & CHỨNG NHẬN ====================
+function finishSuccess() {
+    clearInterval(timerInterval); clearInterval(quizTimer);
+    document.getElementById("screen-game").classList.remove("active");
+    document.getElementById("screen-result").classList.add("active");
+    document.getElementById("status-area").style.display = "none";
+    document.getElementById("progress-area").style.display = "none";
+    setProgress(100);
+    let m = Math.floor(elapsedSeconds / 60), s = elapsedSeconds % 60;
+    let timeStr = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    let starCount = quizMistakes === 0 ? 3 : (quizMistakes === 1 ? 2 : 1);
+    let starsText = "⭐".repeat(starCount) + "☆".repeat(3 - starCount);
+    document.getElementById("stars-display").innerText = starsText;
+    document.getElementById("celebration-title").innerText = starCount === 3 ? "HOÀN HẢO — KHÔNG SAI CÂU NÀO!" : "CHÚC MỪNG BẠN ĐÃ VƯỢT QUA THỬ THÁCH!";
+    document.getElementById("result-summary").innerText = `Học viên ${studentName} đã hoàn thành với ${quizMistakes} lỗi sai ở chặng tốc độ, thời gian: ${timeStr}.`;
+    generateCertificate(studentName, starCount, timeStr, quizMistakes);
+}
+function generateCertificate(name, stars, timeStr, mistakes) {
+    let canvas = document.getElementById("canvas-cert"); let ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, 800, 550);
+    ctx.strokeStyle = "#0037f4"; ctx.lineWidth = 14; ctx.strokeRect(20, 20, 760, 510);
+    ctx.strokeStyle = "#ff7900"; ctx.lineWidth = 2; ctx.strokeRect(34, 34, 732, 482);
+    ctx.fillStyle = "#0037f4"; ctx.font = "bold 26px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("ZENLISH TOEIC SYSTEM", 400, 90);
+    ctx.fillStyle = "#ff7900"; ctx.font = "bold 13px sans-serif"; ctx.fillText("45 TỪ VỰNG TỐC HÀNH", 400, 115);
+    ctx.fillStyle = "#1e293b"; ctx.font = "bold 24px sans-serif"; ctx.fillText("CHỨNG NHẬN HOÀN THÀNH", 400, 175);
+    ctx.fillStyle = "#64748b"; ctx.font = "italic 15px sans-serif"; ctx.fillText("Đã vượt qua Chặng Tốc Độ với 3 mạng — xác nhận đã nhớ từ vựng:", 400, 210);
+    ctx.fillStyle = "#0037f4"; ctx.font = "bold 32px sans-serif"; ctx.fillText(name, 400, 265);
+    ctx.font = "bold 34px sans-serif"; ctx.fillStyle = "#ff7900";
+    ctx.fillText("⭐".repeat(stars) + "☆".repeat(3 - stars), 400, 320);
+    ctx.fillStyle = "#0f172a"; ctx.font = "bold 18px sans-serif";
+    ctx.fillText(`SỐ LỖI SAI Ở CHẶNG TỐC ĐỘ: ${mistakes}/3 mạng`, 400, 365);
+    ctx.fillStyle = "#16a34a"; ctx.font = "bold 16px sans-serif";
+    ctx.fillText(`Thời gian hoàn thành: ${timeStr}`, 400, 400);
+    ctx.fillStyle = "#64748b"; ctx.font = "14px sans-serif"; ctx.fillText(`Hà Nội, Tháng 07 năm 2026`, 400, 475);
+}
+function downloadCertificate() {
+    let canvas = document.getElementById("canvas-cert"); let link = document.createElement("a");
+    link.download = `Zenlish_ChungNhan_${studentName.replace(/\s+/g, '_')}.png`;
+    link.href = canvas.toDataURL("image/png"); link.click();
+}
+function restartQuiz() {
+    clearInterval(timerInterval); clearInterval(quizTimer);
+    document.getElementById("screen-result").classList.remove("active");
+    document.getElementById("screen-game").classList.add("active");
+    document.getElementById("status-area").style.display = "flex";
+    document.getElementById("progress-area").style.display = "block";
+    document.getElementById("timer").innerText = "00:00";
+    setProgress(0);
+    resetStateAndStart();
+}
+</script>
+</body>
+</html>
